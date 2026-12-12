@@ -17,7 +17,7 @@ public static partial class Analyzer {
    if(!index.TryGetValue(key,out var target)){edges.Add(new(image.Name,library.Name,library.Delay,"missing"));findings.Add(new("missing-module",Severity.Error,image.Name,$"Missing package dependency: {library.Name}"));continue;}
    edges.Add(new(image.Name,target.Name,library.Delay,"package"));
    // ARCHITECTURE
-   foreach(var symbol in library.Symbols){var resolution=ResolveSymbol(target,symbol,index);if(!resolution.Resolved)findings.Add(new("unresolved-symbol",Severity.Error,image.Name,$"{library.Name}!{symbol.Name??("#"+symbol.Ordinal)}: {resolution.Error}"));}
+   foreach(var symbol in library.Symbols){var resolution=ResolveSymbol(target,symbol,index);string previous=target.Name;foreach(string forwarded in resolution.ForwardModules){string next=index.TryGetValue(forwarded,out var provider)?provider.Name:forwarded;edges.Add(new(previous,next,library.Delay,"forwarder"));previous=next;}if(!resolution.Resolved)findings.Add(new("unresolved-symbol",Severity.Error,image.Name,$"{library.Name}!{symbol.Name??("#"+symbol.Ordinal)}: {resolution.Error}"));}
   }
   string[][] cycles=[];var paths=new Dictionary<string,string[]>(StringComparer.Ordinal);
   // GRAPH ANALYSIS
