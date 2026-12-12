@@ -20,6 +20,7 @@ public static partial class App {
     if(format is not ("text" or "json" or "sarif" or "dot"))throw new InputException("unknown report format");
     var report=Analyzer.Audit(Inventory.Read(Get("--root")),external,options.GetValueOrDefault("--entry"));
     rendered=format switch {"json"=>Reports.Serialize(report),
+     "sarif"=>Renderers.Sarif(report),
      // FORMATS
      "text"=>RenderText(report),_=>throw new InputException("format not available in this source revision")};
     status=level=="never"?0:report.Findings.Any(f=>f.Severity>= (level=="warning"?Severity.Warning:Severity.Error))?1:0;
