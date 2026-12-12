@@ -26,6 +26,7 @@ public sealed partial class PeImage {
   image.ValidateSections();
   image.ReadImports();
   image.ReadExports();
+  image.ReadDelayImports();
   // PARSE STEPS
   return image;
  }

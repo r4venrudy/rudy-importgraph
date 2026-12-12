@@ -7,6 +7,7 @@ Tests.NamedImports();
 Tests.OrdinalImports();
 Tests.Exports();
 Tests.ForwardedExports();
+Tests.DelayImports();
 // FEATURES
 Console.WriteLine($"{Tests.Count} checks passed");return 0;
 } catch(Exception error) {Console.Error.WriteLine(error);return 1;}
