@@ -13,10 +13,12 @@ public static class Inventory {
   if(candidates.Count==0)throw new InputException("no PE .dll or .exe files found");long total=0;var result=new List<PackageImage>();int symbols=0;
   foreach(string path in candidates.Order(StringComparer.Ordinal)){
    var info=new FileInfo(path);long size=info.Length;if(size<1||size>Limits.FileBytes||(total+=size)>Limits.TotalBytes)throw new InputException("package file or aggregate byte limit exceeded");
+   DateTime modified=info.LastWriteTimeUtc;
    byte[] data;
    using(var stream=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.Read)){
     if(stream.Length!=size)throw new InputException("package file changed while opening");data=new byte[(int)size];stream.ReadExactly(data);if(stream.ReadByte()!=-1)throw new InputException("package file grew during read");
    }
+   var after=new FileInfo(path);if(after.Length!=size||after.LastWriteTimeUtc!=modified||(after.Attributes&FileAttributes.ReparsePoint)!=0)throw new InputException("package file changed during read");
    string name=Path.GetFileName(path);var image=PeImage.Parse(data,name);
    symbols+=image.Exports.Length+image.Imports.Sum(m=>m.Symbols.Length);if(symbols>Limits.TotalSymbols)throw new InputException("aggregate symbol budget exceeded");result.Add(new(name,image));
   }return result.ToArray();
