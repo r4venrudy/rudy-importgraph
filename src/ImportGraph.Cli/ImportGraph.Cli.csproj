@@ -1,0 +1,1 @@
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><AssemblyName>importgraph</AssemblyName><UseAppHost>false</UseAppHost></PropertyGroup><ItemGroup><ProjectReference Include="../ImportGraph.Core/ImportGraph.Core.csproj"/></ItemGroup></Project>
