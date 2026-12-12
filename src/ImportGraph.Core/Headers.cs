@@ -19,7 +19,8 @@ public sealed partial class PeImage {
  public ImportModule[] Imports{get;private set;}=[];
  public ExportSymbol[] Exports{get;private set;}=[];
  public int CertificateRecords{get;private set;}
- public string Architecture=>Machine switch {0x14c=>"x86",0x8664=>"x64",0xaa64=>"arm64",_=>$"machine-0x{Machine:x4}"};
+ public bool AnyCpu{get;private set;}
+ public string Architecture=>AnyCpu?"anycpu":Machine switch {0x14c=>"x86",0x8664=>"x64",0xaa64=>"arm64",_=>$"machine-0x{Machine:x4}"};
  public static PeImage Parse(byte[] data,string name="image") {
   if(data.Length>Limits.FileBytes)throw new InputException("image exceeds 16 MiB");
   var image=new PeImage(data,name);image.ReadHeaders();
@@ -28,6 +29,7 @@ public sealed partial class PeImage {
   image.ReadExports();
   image.ReadDelayImports();
   image.BuildExportIndex();
+  image.ReadClrFlags();
   // PARSE STEPS
   return image;
  }

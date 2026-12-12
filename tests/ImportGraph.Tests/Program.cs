@@ -13,6 +13,7 @@ Tests.PackageInventory();
 Tests.ModuleGraph();
 Tests.SymbolBinding();
 Tests.ForwarderResolution();
+Tests.Architectures();
 // FEATURES
 Console.WriteLine($"{Tests.Count} checks passed");return 0;
 } catch(Exception error) {Console.Error.WriteLine(error);return 1;}
