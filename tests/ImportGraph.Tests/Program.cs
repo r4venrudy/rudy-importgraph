@@ -20,6 +20,7 @@ Tests.Cycles();
 Tests.Hardening();
 Tests.Certificates();
 Tests.Identities();
+Tests.SnapshotComparison();
 // FEATURES
 Console.WriteLine($"{Tests.Count} checks passed");return 0;
 } catch(Exception error) {Console.Error.WriteLine(error);return 1;}
