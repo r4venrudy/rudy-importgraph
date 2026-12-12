@@ -10,14 +10,14 @@ public static partial class Analyzer {
   var index=new Dictionary<string,PackageImage>(StringComparer.Ordinal);
   foreach(var image in images){string key=ModuleKey(image.Name);if(!index.TryAdd(key,image))throw new InputException("case-colliding package module names");}
   var findings=new List<Finding>();var edges=new List<DependencyEdge>();
-  // EXTERNAL SET
+  var externalSet=new HashSet<string>((external??[]).Select(ModuleKey),StringComparer.Ordinal);
   foreach(var image in images.OrderBy(i=>i.Name,StringComparer.Ordinal))foreach(var library in image.Image.Imports){
    string key=ModuleKey(library.Name);
-   // EXTERNAL RESOLUTION
+   if(!index.ContainsKey(key)&&externalSet.Contains(key)){edges.Add(new(image.Name,library.Name,library.Delay,"external"));findings.Add(new("external-dependency",Severity.Info,image.Name,$"External dependency explicitly allowed without symbol verification: {library.Name}"));continue;}
    if(!index.TryGetValue(key,out var target)){edges.Add(new(image.Name,library.Name,library.Delay,"missing"));findings.Add(new("missing-module",Severity.Error,image.Name,$"Missing package dependency: {library.Name}"));continue;}
    edges.Add(new(image.Name,target.Name,library.Delay,"package"));
    if(!image.Image.AnyCpu&&!target.Image.AnyCpu&&image.Image.Machine!=target.Image.Machine){bool known=image.Image.Machine is 0x14c or 0x8664 or 0xaa64 && target.Image.Machine is 0x14c or 0x8664 or 0xaa64;findings.Add(new("architecture-mismatch",known?Severity.Error:Severity.Info,image.Name,$"{image.Image.Architecture} imports {target.Image.Architecture} module {target.Name}; hybrid/emulated loading is not modeled"));}
-   foreach(var symbol in library.Symbols){var resolution=ResolveSymbol(target,symbol,index);string previous=target.Name;foreach(string forwarded in resolution.ForwardModules){string next=index.TryGetValue(forwarded,out var provider)?provider.Name:forwarded;edges.Add(new(previous,next,library.Delay,"forwarder"));previous=next;}if(!resolution.Resolved)findings.Add(new("unresolved-symbol",Severity.Error,image.Name,$"{library.Name}!{symbol.Name??("#"+symbol.Ordinal)}: {resolution.Error}"));}
+   foreach(var symbol in library.Symbols){var resolution=ResolveSymbol(target,symbol,index,externalSet);string previous=target.Name;foreach(string forwarded in resolution.ForwardModules){string next=index.TryGetValue(forwarded,out var provider)?provider.Name:forwarded;edges.Add(new(previous,next,library.Delay,"forwarder"));previous=next;}if(!resolution.Resolved&&!resolution.External)findings.Add(new("unresolved-symbol",Severity.Error,image.Name,$"{library.Name}!{symbol.Name??("#"+symbol.Ordinal)}: {resolution.Error}"));}
   }
   string[][] cycles=[];var paths=new Dictionary<string,string[]>(StringComparer.Ordinal);
   // GRAPH ANALYSIS

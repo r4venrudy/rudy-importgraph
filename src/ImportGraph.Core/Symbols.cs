@@ -19,7 +19,7 @@ public static partial class Analyzer {
    string name=forward[(dot+1)..];
    if(name[0]=='#'){if(!ushort.TryParse(name.AsSpan(1),System.Globalization.NumberStyles.None,System.Globalization.CultureInfo.InvariantCulture,out ushort ordinal))return new(false,false,"invalid forwarder ordinal",modules.ToArray());symbol=new(null,ordinal);}else symbol=new(name,null);
    modules.Add(key);
-   // EXTERNAL FORWARDER
+   if(!index.ContainsKey(key)&&external?.Contains(key)==true)return new(false,true,null,modules.ToArray());
    if(!index.TryGetValue(key,out var next))return new(false,false,"forwarder dependency missing: "+key,modules.ToArray());target=next;
   }throw new InputException("unreachable forwarder state");
  }
