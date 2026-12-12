@@ -9,6 +9,7 @@ Tests.Exports();
 Tests.ForwardedExports();
 Tests.DelayImports();
 Tests.LegacyDelay();
+Tests.PackageInventory();
 // FEATURES
 Console.WriteLine($"{Tests.Count} checks passed");return 0;
 } catch(Exception error) {Console.Error.WriteLine(error);return 1;}
