@@ -41,6 +41,7 @@ public sealed partial class PeImage {
   if(sections<1||sections>Limits.Sections)throw new InputException("PE section count outside 1..96");
   long opt=pe+24;ushort magic=bytes.U16(opt);Is64=magic==0x20b;
   if(magic!=0x10b&&!Is64)throw new InputException("unsupported PE optional-header magic");
+  if((Machine==0x14c&&Is64)||((Machine is 0x8664 or 0xaa64)&&!Is64)||(Characteristics&2)==0)throw new InputException("machine/magic mismatch or non-executable image header");
   int start=Is64?112:96;if(optional<start)throw new InputException("truncated PE optional header");bytes.Span(opt,optional);
   ImageBase=Is64?bytes.U64(opt+24):bytes.U32(opt+28);EntryPoint=bytes.U32(opt+16);
   SectionAlignment=bytes.U32(opt+32);FileAlignment=bytes.U32(opt+36);ImageSize=bytes.U32(opt+56);HeaderSize=bytes.U32(opt+60);DllCharacteristics=bytes.U16(opt+70);

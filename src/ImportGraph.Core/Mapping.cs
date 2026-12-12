@@ -2,9 +2,10 @@ namespace Rudy.ImportGraph;
 public sealed partial class PeImage {
  private void ValidateSections() {
   static bool Power(uint value)=>value!=0&&(value&(value-1))==0;
-  if(!Power(SectionAlignment)||!Power(FileAlignment)||FileAlignment>65536||SectionAlignment<FileAlignment||(SectionAlignment<4096&&SectionAlignment!=FileAlignment))throw new InputException("unsupported PE alignment");
+  if(!Power(SectionAlignment)||!Power(FileAlignment)||FileAlignment>65536||(FileAlignment<512&&SectionAlignment>=4096)||SectionAlignment<FileAlignment||(SectionAlignment<4096&&SectionAlignment!=FileAlignment))throw new InputException("unsupported PE alignment");
+  if(HeaderSize%FileAlignment!=0||ImageSize%SectionAlignment!=0)throw new InputException("unaligned image/header size");
   foreach(var section in Sections){
-   if(section.VirtualAddress%SectionAlignment!=0||(section.RawSize!=0&&section.RawOffset%FileAlignment!=0))throw new InputException("unaligned PE section");
+   if(section.VirtualAddress<HeaderSize||section.RawSize%FileAlignment!=0||section.VirtualAddress%SectionAlignment!=0||(section.RawSize!=0&&section.RawOffset%FileAlignment!=0))throw new InputException("unaligned PE section");
    if((ulong)section.VirtualAddress+Math.Max(section.VirtualSize,section.RawSize)>ImageSize||(ulong)section.RawOffset+section.RawSize>(ulong)bytes.Length||(section.RawSize!=0&&section.RawOffset<HeaderSize))throw new InputException("PE section extent outside image");
   }
   for(int i=0;i<Sections.Length;i++)for(int j=i+1;j<Sections.Length;j++){

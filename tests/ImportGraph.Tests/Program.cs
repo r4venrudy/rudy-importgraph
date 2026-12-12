@@ -24,6 +24,7 @@ Tests.SnapshotComparison();
 Tests.CliContracts();
 Tests.Sarif();
 Tests.Dot();
+Tests.AdversarialValidation();
 // FEATURES
 Console.WriteLine($"{Tests.Count} checks passed");return 0;
 } catch(Exception error) {Console.Error.WriteLine(error);return 1;}
