@@ -15,6 +15,7 @@ Tests.SymbolBinding();
 Tests.ForwarderResolution();
 Tests.Architectures();
 Tests.ExternalModules();
+Tests.EntryClosure();
 // FEATURES
 Console.WriteLine($"{Tests.Count} checks passed");return 0;
 } catch(Exception error) {Console.Error.WriteLine(error);return 1;}

@@ -20,10 +20,10 @@ public static partial class Analyzer {
    foreach(var symbol in library.Symbols){var resolution=ResolveSymbol(target,symbol,index,externalSet);string previous=target.Name;foreach(string forwarded in resolution.ForwardModules){string next=index.TryGetValue(forwarded,out var provider)?provider.Name:forwarded;edges.Add(new(previous,next,library.Delay,"forwarder"));previous=next;}if(!resolution.Resolved&&!resolution.External)findings.Add(new("unresolved-symbol",Severity.Error,image.Name,$"{library.Name}!{symbol.Name??("#"+symbol.Ordinal)}: {resolution.Error}"));}
   }
   string[][] cycles=[];var paths=new Dictionary<string,string[]>(StringComparer.Ordinal);
-  // GRAPH ANALYSIS
+  if(entry!=null){string key=ModuleKey(entry);if(!index.TryGetValue(key,out var start))throw new InputException("entry module is not in the package");paths=ShortestPaths(start.Name,edges);}
   // HARDENING
   var modules=images.OrderBy(i=>i.Name,StringComparer.Ordinal).Select(i=>new ImageNode(i.Name,"",0,i.Image.Architecture,i.Image.Managed,(i.Image.Characteristics&0x2000)!=0,i.Image.DllCharacteristics,i.Image.Sections,i.Image.Imports,i.Image.Exports,i.Image.CertificateRecords)).ToArray();
-  // REACHABILITY
+  if(entry!=null){var reachable=paths.Keys.ToHashSet(StringComparer.OrdinalIgnoreCase);modules=modules.Where(n=>reachable.Contains(n.Name)).ToArray();edges=edges.Where(e=>reachable.Contains(e.From)).ToList();findings=findings.Where(f=>reachable.Contains(f.Module)).ToList();}
   return new("rudy.importgraph.audit/v1",modules,edges.Distinct().OrderBy(e=>e.From,StringComparer.Ordinal).ThenBy(e=>e.To,StringComparer.Ordinal).ThenBy(e=>e.Delay).ToArray(),findings.Distinct().OrderBy(f=>f.Module,StringComparer.Ordinal).ThenBy(f=>f.Code,StringComparer.Ordinal).ThenBy(f=>f.Message,StringComparer.Ordinal).ToArray(),cycles,paths);
  }
 }
