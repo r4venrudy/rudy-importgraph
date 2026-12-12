@@ -21,6 +21,7 @@ public static partial class Analyzer {
   }
   string[][] cycles=[];var paths=new Dictionary<string,string[]>(StringComparer.Ordinal);
   if(entry!=null){string key=ModuleKey(entry);if(!index.TryGetValue(key,out var start))throw new InputException("entry module is not in the package");paths=ShortestPaths(start.Name,edges);}
+  cycles=FindCycles(images.Select(i=>i.Name),edges);foreach(var cycle in cycles)findings.Add(new("dependency-cycle",Severity.Info,cycle[0],"Package dependency cycle: "+string.Join(" -> ",cycle)));
   // HARDENING
   var modules=images.OrderBy(i=>i.Name,StringComparer.Ordinal).Select(i=>new ImageNode(i.Name,"",0,i.Image.Architecture,i.Image.Managed,(i.Image.Characteristics&0x2000)!=0,i.Image.DllCharacteristics,i.Image.Sections,i.Image.Imports,i.Image.Exports,i.Image.CertificateRecords)).ToArray();
   if(entry!=null){var reachable=paths.Keys.ToHashSet(StringComparer.OrdinalIgnoreCase);modules=modules.Where(n=>reachable.Contains(n.Name)).ToArray();edges=edges.Where(e=>reachable.Contains(e.From)).ToList();findings=findings.Where(f=>reachable.Contains(f.Module)).ToList();}
