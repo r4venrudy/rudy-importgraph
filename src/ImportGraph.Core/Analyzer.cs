@@ -1,0 +1,29 @@
+namespace Rudy.ImportGraph;
+public static partial class Analyzer {
+ public static string ModuleKey(string name) {
+  if(name.Length==0||name.Length>255||name[0]=='.'||name.Any(c=>!(char.IsAsciiLetterOrDigit(c)||c is '.' or '_' or '-')))throw new InputException("module name is outside the flat ASCII basename profile");
+  string key=name.ToLowerInvariant();if(!key.Contains('.'))key+=".dll";
+  if(!key.EndsWith(".dll",StringComparison.Ordinal)&&!key.EndsWith(".exe",StringComparison.Ordinal))throw new InputException("unsupported dependency filename suffix");return key;
+ }
+ public static AuditReport Audit(IReadOnlyList<PackageImage> images,IReadOnlyList<string>? external=null,string? entry=null) {
+  if(images.Count<1||images.Count>Limits.Files)throw new InputException("invalid package image count");
+  var index=new Dictionary<string,PackageImage>(StringComparer.Ordinal);
+  foreach(var image in images){string key=ModuleKey(image.Name);if(!index.TryAdd(key,image))throw new InputException("case-colliding package module names");}
+  var findings=new List<Finding>();var edges=new List<DependencyEdge>();
+  // EXTERNAL SET
+  foreach(var image in images.OrderBy(i=>i.Name,StringComparer.Ordinal))foreach(var library in image.Image.Imports){
+   string key=ModuleKey(library.Name);
+   // EXTERNAL RESOLUTION
+   if(!index.TryGetValue(key,out var target)){edges.Add(new(image.Name,library.Name,library.Delay,"missing"));findings.Add(new("missing-module",Severity.Error,image.Name,$"Missing package dependency: {library.Name}"));continue;}
+   edges.Add(new(image.Name,target.Name,library.Delay,"package"));
+   // ARCHITECTURE
+   // SYMBOL RESOLUTION
+  }
+  string[][] cycles=[];var paths=new Dictionary<string,string[]>(StringComparer.Ordinal);
+  // GRAPH ANALYSIS
+  // HARDENING
+  var modules=images.OrderBy(i=>i.Name,StringComparer.Ordinal).Select(i=>new ImageNode(i.Name,"",0,i.Image.Architecture,i.Image.Managed,(i.Image.Characteristics&0x2000)!=0,i.Image.DllCharacteristics,i.Image.Sections,i.Image.Imports,i.Image.Exports,i.Image.CertificateRecords)).ToArray();
+  // REACHABILITY
+  return new("rudy.importgraph.audit/v1",modules,edges.Distinct().OrderBy(e=>e.From,StringComparer.Ordinal).ThenBy(e=>e.To,StringComparer.Ordinal).ThenBy(e=>e.Delay).ToArray(),findings.Distinct().OrderBy(f=>f.Module,StringComparer.Ordinal).ThenBy(f=>f.Code,StringComparer.Ordinal).ThenBy(f=>f.Message,StringComparer.Ordinal).ToArray(),cycles,paths);
+ }
+}
