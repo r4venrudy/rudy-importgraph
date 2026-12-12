@@ -1,1 +1,1 @@
-<Solution><Project Path="src/ImportGraph.Core/ImportGraph.Core.csproj"/><Project Path="src/ImportGraph.Cli/ImportGraph.Cli.csproj"/><Project Path="tests/ImportGraph.Tests/ImportGraph.Tests.csproj"/></Solution>
+<Solution><Project Path="src/ImportGraph.Core/ImportGraph.Core.csproj"/><Project Path="src/ImportGraph.Cli/ImportGraph.Cli.csproj"/><Project Path="tests/ImportGraph.Tests/ImportGraph.Tests.csproj"/><Project Path="examples/FixtureBuilder/FixtureBuilder.csproj"/></Solution>
