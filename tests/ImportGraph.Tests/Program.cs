@@ -4,6 +4,7 @@ Tests.BoundedBytes();
 Tests.Headers();
 Tests.Mapping();
 Tests.NamedImports();
+Tests.OrdinalImports();
 // FEATURES
 Console.WriteLine($"{Tests.Count} checks passed");return 0;
 } catch(Exception error) {Console.Error.WriteLine(error);return 1;}
