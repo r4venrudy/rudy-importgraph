@@ -11,6 +11,7 @@ Tests.DelayImports();
 Tests.LegacyDelay();
 Tests.PackageInventory();
 Tests.ModuleGraph();
+Tests.SymbolBinding();
 // FEATURES
 Console.WriteLine($"{Tests.Count} checks passed");return 0;
 } catch(Exception error) {Console.Error.WriteLine(error);return 1;}
