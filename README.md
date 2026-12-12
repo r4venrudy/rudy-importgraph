@@ -67,7 +67,7 @@ Snapshots must be current ImportGraph audit reports. Comparisons report added, r
 The release also contains `Rudy.ImportGraph.Tool.0.1.0-preview.nupkg`. With the .NET 10 **SDK** installed, put it in a local package directory:
 
 ```sh
-dotnet tool install Rudy.ImportGraph.Tool --version 0.1.0-preview --tool-path ./tools --add-source ./packages
+dotnet tool install Rudy.ImportGraph.Tool --version 0.1.0-preview --tool-path ./tools --add-source ./packages --configfile NuGet.Config
 ./tools/rudy-importgraph --version
 ./tools/rudy-importgraph audit --root ./release --format json
 ```
@@ -86,7 +86,7 @@ python tools/package.py
 python tests/package.py
 ```
 
-Validation includes PEReader header comparisons, actual compiled managed PE images, aliases/ordinals/forwarders, strict CLI checks, 1500 seeded byte mutations, truncations and aggregate parser budgets. Packaging tests extract and execute the managed tool and install its NuGet package into an isolated tool directory. CI runs on Windows, Ubuntu and macOS. These are bounded validation samples, not a correctness or performance proof.
+Validation includes an independently compiled native DLL pair compared with LLVM on Linux CI, PEReader header comparisons, actual compiled managed PE images, aliases/ordinals/forwarders, strict CLI checks, 1500 seeded byte mutations, truncations and aggregate parser budgets. Packaging tests extract and execute the managed tool and install its NuGet package into an isolated tool directory. CI runs on Windows, Ubuntu and macOS. These are bounded validation samples, not a correctness or performance proof.
 
 ## Analysis boundaries
 

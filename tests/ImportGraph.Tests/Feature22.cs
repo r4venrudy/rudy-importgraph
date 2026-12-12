@@ -1,4 +1,5 @@
 using Rudy.ImportGraph;
-public static partial class Tests {
- public static void SnapshotComparison(){using var tmp=new Temp();var f=new Fixture();var report=Analyzer.Audit(new[]{new PackageImage("a.dll",PeImage.Parse(f.Data))});string a=tmp.Put("a.json",System.Text.Encoding.UTF8.GetBytes(Reports.Serialize(report)));string b=tmp.Put("b.json",File.ReadAllBytes(a));Check(!Reports.Compare(a,b).Changed);f.U16(f.Opt+70,0);File.WriteAllText(b,Reports.Serialize(Analyzer.Audit(new[]{new PackageImage("a.dll",PeImage.Parse(f.Data))})));var diff=Reports.Compare(a,b);Check(diff.Changed);Equal(diff.Modules[0].Kind,"changed");Equal(diff.AddedFindings.Length,2);File.WriteAllText(b,"{\"schema\":1,\"schema\":2}");Throws<InputException>(()=>Reports.Compare(a,b));}
+public static partial class Tests
+{
+    public static void SnapshotComparison() { using var tmp = new Temp(); var f = new Fixture(); var report = Analyzer.Audit(new[] { new PackageImage("a.dll", PeImage.Parse(f.Data)) }); string a = tmp.Put("a.json", System.Text.Encoding.UTF8.GetBytes(Reports.Serialize(report))); string b = tmp.Put("b.json", File.ReadAllBytes(a)); Check(!Reports.Compare(a, b).Changed); f.U16(f.Opt + 70, 0); File.WriteAllText(b, Reports.Serialize(Analyzer.Audit(new[] { new PackageImage("a.dll", PeImage.Parse(f.Data)) }))); var diff = Reports.Compare(a, b); Check(diff.Changed); Equal(diff.Modules[0].Kind, "changed"); Equal(diff.AddedFindings.Length, 2); File.WriteAllText(b, "{\"schema\":1,\"schema\":2}"); Throws<InputException>(() => Reports.Compare(a, b)); }
 }

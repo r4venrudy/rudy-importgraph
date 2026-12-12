@@ -12,7 +12,7 @@ def main():
     run(args.dotnet,'publish','src/ImportGraph.Cli','-c','Release','--no-self-contained','-p:UseAppHost=false','-o',str(publish),'--nologo')
     run(args.dotnet,'pack','src/ImportGraph.Cli','-c','Release','-o',str(dist),'--nologo')
     files={('lib/'+p.name):p.read_bytes() for p in publish.iterdir() if p.suffix in ('.dll','.json')}
-    for name in ('README.md','LICENSE','docs/FORMAT.md','assets/banner.svg'):
+    for name in ('README.md','LICENSE','NuGet.Config','docs/FORMAT.md','assets/banner.svg'):
         if (ROOT/name).is_file():files[name]=(ROOT/name).read_bytes().replace(b'\r\n',b'\n')
     for path in (ROOT/'examples').glob('*/**/*'):
         if path.is_file() and path.suffix.lower() in ('.dll','.exe') and 'bin' not in path.parts and 'obj' not in path.parts:files[path.relative_to(ROOT).as_posix()]=path.read_bytes()

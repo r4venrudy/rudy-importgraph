@@ -2,7 +2,7 @@
 from argparse import ArgumentParser
 from hashlib import sha256
 from pathlib import Path
-import json,subprocess,tempfile
+import json,subprocess,tempfile,os,os
 p=ArgumentParser();p.add_argument('binary',type=Path);p.add_argument('--dotnet',default='dotnet');p.add_argument('--root',type=Path);a=p.parse_args();binary=a.binary.resolve();root=(a.root or binary.parent).resolve();checks=0
 def run(*args,code=0):
     global checks
@@ -32,4 +32,9 @@ with tempfile.TemporaryDirectory() as directory:
 run('audit','--root',root,'--entry','absent.dll',code=2)
 run('audit','--root',root,'--format','invalid',code=2)
 run('audit','--root',root,'--root',root,code=2)
+read_end,write_end=os.pipe();os.close(read_end)
+with os.fdopen(write_end,'wb',buffering=0) as sink:
+    closed=subprocess.run([a.dotnet,str(binary),'--version'],stdout=sink,stderr=subprocess.PIPE,timeout=20)
+assert closed.returncode==2,(closed.returncode,closed.stderr)
+checks+=1
 print(f'{checks} CLI integration checks; {len(report["modules"])} compiled PE hashes verified')
