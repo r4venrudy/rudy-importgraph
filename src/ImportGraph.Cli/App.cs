@@ -21,6 +21,7 @@ public static partial class App {
     var report=Analyzer.Audit(Inventory.Read(Get("--root")),external,options.GetValueOrDefault("--entry"));
     rendered=format switch {"json"=>Reports.Serialize(report),
      "sarif"=>Renderers.Sarif(report),
+     "dot"=>Renderers.Dot(report),
      // FORMATS
      "text"=>RenderText(report),_=>throw new InputException("format not available in this source revision")};
     status=level=="never"?0:report.Findings.Any(f=>f.Severity>= (level=="warning"?Severity.Warning:Severity.Error))?1:0;
