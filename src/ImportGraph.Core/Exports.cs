@@ -9,7 +9,7 @@ public sealed partial class PeImage {
   var exports=new List<ExportSymbol>();
   for(uint i=0;i<functions;i++){uint address=bytes.U32(Map(addresses+i*4,4));if(address==0){if(aliases.ContainsKey(i))throw new InputException("export name refers to an empty ordinal slot");continue;}if((ulong)basis+i>uint.MaxValue)throw new InputException("export ordinal overflows");
    string? forward=null;
-   // FORWARDERS
+   if(address>=dir.Rva&&(ulong)address<(ulong)dir.Rva+dir.Size){forward=RvaText(address,(int)((ulong)dir.Rva+dir.Size-address));if(forward.Length==0)throw new InputException("empty export forwarder");}
    if(forward==null&&!VirtualRva(address))throw new InputException("export address outside virtual image");
    exports.Add(new(basis+i,aliases.TryGetValue(i,out var list)?list.Order(StringComparer.Ordinal).ToArray():[],address,forward));
   }Exports=exports.ToArray();
