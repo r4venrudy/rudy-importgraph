@@ -2,6 +2,7 @@ using Rudy.ImportGraph;
 try { Tests.Equal(BuildInfo.Version,"0.1.0-preview");
 Tests.BoundedBytes();
 Tests.Headers();
+Tests.Mapping();
 // FEATURES
 Console.WriteLine($"{Tests.Count} checks passed");return 0;
 } catch(Exception error) {Console.Error.WriteLine(error);return 1;}

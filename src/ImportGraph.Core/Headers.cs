@@ -23,6 +23,7 @@ public sealed partial class PeImage {
  public static PeImage Parse(byte[] data,string name="image") {
   if(data.Length>Limits.FileBytes)throw new InputException("image exceeds 16 MiB");
   var image=new PeImage(data,name);image.ReadHeaders();
+  image.ValidateSections();
   // PARSE STEPS
   return image;
  }
